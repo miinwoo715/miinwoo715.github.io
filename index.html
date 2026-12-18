@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minwoo Lee | Industrial AI Laboratory</title>
 <meta name="description" content="Minwoo Lee, mechanical engineering graduate student at Chung-Ang University. Research in industrial AI, process monitoring and control.">
+<script>
+(function(d){if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js-reveal');setTimeout(function(){if(!window.revealReady)d.classList.remove('js-reveal')},4000)}})(document.documentElement);
+</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -118,10 +121,28 @@ footer .home-top{margin-left:auto}
 #news .ceremony .mediaItem{min-width:0;position:relative}
 #news .ceremony .restored span{display:block;position:absolute;top:100%;width:100%;margin-top:4px;font-size:11px;line-height:1.3;word-break:keep-all}
 @media(max-width:660px){#news .patentNews>div{grid-column:1}#news .ceremony .shots:has(.restored){margin-bottom:26px}}
+
+/* ── Section tabs ── */
+.sectionbar{border-top:1px solid #edf2f8}
+.sectionbar nav.sections{min-height:0;padding:0;gap:26px;font-size:14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;position:relative}
+.sectionbar nav.sections::-webkit-scrollbar{display:none}
+.sectionbar nav.sections a{flex:none;width:auto;margin:0;padding:10px 0;font-size:14px;font-weight:600;letter-spacing:0;color:#5a6c80;text-decoration:none;white-space:nowrap;box-shadow:inset 0 -2px transparent;transition:color .2s,box-shadow .2s}
+.sectionbar nav.sections a:hover,.sectionbar nav.sections a:focus-visible{color:var(--blue);text-decoration:none}
+.sectionbar nav.sections a.active{color:var(--blue);box-shadow:inset 0 -2px var(--blue)}
+body:has(#news:target) .sectionbar{display:none}
+:root{scroll-padding-top:122px}
+@media(max-width:760px){:root{scroll-padding-top:112px}.sectionbar nav.sections{gap:18px}.sectionbar nav.sections a{font-size:13px;padding:9px 0}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media print{.sectionbar{display:none}}
+
+/* ── Scroll reveal: items rise and fade in as they come on screen ── */
+.js-reveal :is(.profile .portrait,.profile h1,.profile .affil,.profile .connect,.profile .profiles,.profile .interests,#news h1,#news article,section h2,section h3,section>p,section li,.author-key){opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.22,.61,.36,1),transform .6s cubic-bezier(.22,.61,.36,1)}
+.js-reveal :is(.profile .portrait,.profile h1,.profile .affil,.profile .connect,.profile .profiles,.profile .interests,#news h1,#news article,section h2,section h3,section>p,section li,.author-key).is-visible{opacity:1;transform:none}
+@media print{.js-reveal :is(.profile .portrait,.profile h1,.profile .affil,.profile .connect,.profile .profiles,.profile .interests,#news h1,#news article,section h2,section h3,section>p,section li,.author-key){opacity:1!important;transform:none!important}}
 </style>
 </head>
 <body id="home">
-<header><nav class="wrap" aria-label="Main"><a href="#home">Minwoo Lee</a><a id="homeLink" href="#home">Home</a><a id="newsLink" href="#news">News</a></nav></header>
+<header><nav class="wrap" aria-label="Main"><a href="#home">Minwoo Lee</a><a id="homeLink" href="#home">Home</a><a id="newsLink" href="#news">News</a></nav><div class="sectionbar"><nav class="wrap sections" aria-label="Sections"><a href="#education">Education</a><a href="#awards">Awards</a><a href="#publications">Publications</a><a href="#patents">Patents</a><a href="#conferences">Presentations</a></nav></div></header>
 <main class="wrap">
 <div id="news" tabindex="-1"><h1>News</h1>
 
@@ -282,5 +303,61 @@ document.querySelectorAll('.mediaItem').forEach(b=>b.onclick=()=>{
 });
 viewer.querySelector('button').onclick=()=>viewer.close();
 viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
-</script></body>
+</script><script>
+/* ── Scroll reveal ── */
+(function(){
+ window.revealReady=true;
+ const root=document.documentElement;
+ if(!root.classList.contains('js-reveal'))return;
+ const LIST='.profile .portrait,.profile h1,.profile .affil,.profile .connect,.profile .profiles,.profile .interests,#news h1,#news article,section h2,section h3,section>p,section li,.author-key';
+ const items=document.querySelectorAll(LIST);
+ const showNow=el=>{el.style.transition='none';el.classList.add('is-visible');void el.offsetWidth;el.style.transition=''};
+ const io=new IntersectionObserver(entries=>{
+  entries.filter(e=>e.isIntersecting).map(e=>e.target)
+   .sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1)
+   .forEach((el,i)=>{el.style.transitionDelay=Math.min(i,8)*80+'ms';el.classList.add('is-visible');io.unobserve(el)});
+ },{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
+ items.forEach(el=>io.observe(el));
+ /* a link target (e.g. #talk1) is shown at once, so the jump lands in the right place */
+ const target=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));
+ if(target&&target.matches(LIST)){showNow(target);io.unobserve(target)}
+ document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
+  const t=document.getElementById(decodeURIComponent(a.hash.slice(1)));
+  if(t&&t.matches(LIST)&&!t.classList.contains('is-visible')){showNow(t);io.unobserve(t)}
+ },true);
+ addEventListener('beforeprint',()=>items.forEach(el=>el.classList.add('is-visible')));
+})();
+</script>
+<script>
+/* ── Section tabs: highlight the section on screen ── */
+(function(){
+ const root=document.documentElement,header=document.querySelector('body>header');
+ const bar=document.querySelector('.sectionbar'),strip=bar.querySelector('nav');
+ const tabs=[...strip.querySelectorAll('a')];
+ const secs=tabs.map(a=>document.getElementById(a.hash.slice(1)));
+ let current=-2,ticking=false,lockUntil=0;
+ const onHome=()=>location.hash!=='#news';
+ function setActive(i){
+  if(i===current)return;current=i;
+  tabs.forEach((a,k)=>{a.classList.toggle('active',k===i);if(k===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+  if(i>=0&&strip.scrollWidth>strip.clientWidth){const a=tabs[i];strip.scrollTo({left:a.offsetLeft-(strip.clientWidth-a.offsetWidth)/2,behavior:'smooth'})}
+ }
+ function layout(){bar.hidden=!onHome();root.style.scrollPaddingTop=(header.offsetHeight+14)+'px'}
+ function spy(){
+  ticking=false;
+  if(!onHome()||Date.now()<lockUntil)return;
+  const line=header.offsetHeight+48;let cur=-1;
+  secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)cur=i});
+  if(cur>=0&&innerHeight+scrollY>=root.scrollHeight-4)cur=secs.length-1;
+  setActive(cur);
+ }
+ tabs.forEach((a,i)=>a.addEventListener('click',()=>{setActive(i);lockUntil=Date.now()+1000}));
+ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(spy)}},{passive:true});
+ addEventListener('resize',()=>{layout();spy()});
+ addEventListener('hashchange',()=>{layout();if(!onHome())setActive(-1);spy()});
+ layout();spy();
+})();
+</script>
+</body>
 </html>
